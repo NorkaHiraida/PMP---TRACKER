@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PMP Tracker">
+<meta name="theme-color" content="#0f0f13">
+<title>PMP Tracker — Certificación Nov 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f13;
+  --surface: #17171e;
+  --surface2: #1e1e28;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --txt: #f0eff8;
+  --txt2: #9896b0;
+  --txt3: #5e5c78;
+  --accent: #7c5cfc;
+  --accent2: #a78bfa;
+  --accent-glow: rgba(124,92,252,0.18);
+  --green: #22d3a0;
+  --green-dim: rgba(34,211,160,0.12);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.12);
+  --coral: #f87171;
+  --blue: #60a5fa;
+  --blue-dim: rgba(96,165,250,0.12);
+  --r: 12px;
+  --r-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  min-height: 100vh;
+  padding-bottom: 80px;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(15,15,19,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 0.5px solid var(--border);
+  padding: 14px 20px 10px;
+}
+.app-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.app-subtitle { font-size: 12px; color: var(--txt3); margin-top: 1px; }
+
+/* STATS ROW */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 14px 16px 0;
+}
+.stat-pill {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 10px 8px;
+  text-align: center;
+}
+.stat-pill .num {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+.stat-pill .lbl { font-size: 10px; color: var(--txt3); margin-top: 3px; letter-spacing: 0.3px; }
+
+/* OVERALL PROGRESS */
+.overall-bar {
+  margin: 14px 16px 0;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+}
+.ob-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.ob-label { font-size: 13px; font-weight: 500; }
+.ob-pct { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700; color: var(--accent2); }
+.ob-track { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.ob-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .6s cubic-bezier(.4,0,.2,1); }
+.ob-days { font-size: 11px; color: var(--txt3); margin-top: 6px; }
+
+/* TABS */
+.tabs-wrap {
+  position: sticky;
+  top: 63px;
+  z-index: 90;
+  background: rgba(15,15,19,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 10px 16px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+.tabs { display: flex; gap: 2px; }
+.tab {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 16px 10px;
+  background: transparent;
+  border: none;
+  color: var(--txt3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -0.5px;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+/* PANELS */
+.panel { display: none; padding: 12px 16px 0; }
+.panel.active { display: block; }
+
+/* BOOK CARDS */
+.book-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.book-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+.book-dot {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.book-info { flex: 1; min-width: 0; }
+.book-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.book-period { font-size: 11px; color: var(--txt3); margin-top: 1px; }
+.book-prog-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.book-track { flex: 1; height: 3px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.book-fill { height: 100%; border-radius: 2px; transition: width .5s ease; }
+.book-pct { font-size: 11px; font-family: 'Syne', sans-serif; font-weight: 600; min-width: 30px; text-align: right; }
+.chev { font-size: 10px; color: var(--txt3); transition: transform .25s; flex-shrink: 0; }
+.chev.open { transform: rotate(90deg); }
+
+.book-body { overflow: hidden; transition: max-height .4s ease; max-height: 0; }
+.book-body.open { max-height: 5000px; }
+.book-divider { height: 0.5px; background: var(--border); }
+
+.week-head {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--txt3);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 10px 14px 6px;
+  background: var(--surface2);
+}
+.day-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 0.5px solid var(--border);
+  transition: background .12s;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.day-item:active { background: var(--surface2); }
+.day-item:last-child { border-bottom: none; }
+.day-item.done { opacity: 0.65; }
+
+.check-box {
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border2);
+  background: transparent;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+  pointer-events: none;
+}
+.check-box.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.check-box.checked::after {
+  content: '';
+  width: 5px; height: 9px;
+  border: 2px solid #fff;
+  border-top: none; border-left: none;
+  transform: rotate(45deg) translateY(-1px);
+  display: block;
+}
+
+.day-content { flex: 1; min-width: 0; }
+.day-date { font-size: 12px; font-weight: 500; color: var(--txt2); }
+.day-task { font-size: 13px; line-height: 1.45; margin-top: 2px; }
+.day-item.done .day-task { text-decoration: line-through; color: var(--txt3); }
+.pages-badge {
+  font-size: 10px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* BUDGET PANEL */
+.budget-hero {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.bhero-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 10px;
+  text-align: center;
+}
+.bhero-card.highlight { border-color: var(--accent); background: rgba(124,92,252,0.07); }
+.bhero-num { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
+.bhero-lbl { font-size: 10px; color: var(--txt3); margin-top: 3px; line-height: 1.3; }
+
+.budget-list { display: flex; flex-direction: column; gap: 8px; }
+.budget-item {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+}
+.bi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.bi-name { font-size: 13px; font-weight: 500; line-height: 1.3; }
+.bi-note { font-size: 11px; color: var(--txt3); margin-top: 3px; line-height: 1.4; }
+.bi-price {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.bi-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-top: 6px;
+}
+.badge-must { background: rgba(124,92,252,0.2); color: var(--accent2); }
+.badge-rec { background: var(--green-dim); color: var(--green); }
+.badge-free { background: var(--blue-dim); color: var(--blue); }
+.badge-exam { background: var(--amber-dim); color: var(--amber); }
+
+.total-card {
+  background: linear-gradient(135deg, rgba(124,92,252,0.15), rgba(167,139,250,0.08));
+  border: 1px solid rgba(124,92,252,0.3);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-top: 4px;
+}
+.total-row-inner { display: flex; justify-content: space-between; align-items: center; }
+.total-label { font-size: 13px; font-weight: 500; }
+.total-price { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--accent2); }
+.total-note { font-size: 11px; color: var(--txt3); margin-top: 4px; line-height: 1.4; }
+
+.roi-box {
+  background: var(--green-dim);
+  border: 0.5px solid rgba(34,211,160,0.2);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  font-size: 12px;
+  color: var(--green);
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.roi-box strong { color: #fff; }
+
+/* STATS PANEL */
+.book-stat-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--border);
+  font-size: 13px;
+}
+.book-stat-row:last-child { border-bottom: none; }
+.bs-name { font-size: 12px; color: var(--txt2); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-bar { width: 80px; height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; flex-shrink: 0; }
+.bs-fill { height: 100%; border-radius: 2px; }
+.bs-pct { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; min-width: 32px; text-align: right; flex-shrink: 0; }
+
+.streak-display {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+.streak-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 48px;
+  font-weight: 800;
+  color: var(--accent2);
+  line-height: 1;
+}
+.streak-label { font-size: 12px; color: var(--txt3); margin-top: 4px; }
+.streak-fire { font-size: 28px; margin-bottom: 6px; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(15,15,19,0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 0.5px solid var(--border);
+  display: flex;
+  padding: 10px 0 20px;
+  z-index: 200;
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  color: var(--txt3);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  cursor: pointer;
+  padding: 2px 0;
+  transition: color .15s;
+}
+.nav-btn.active { color: var(--accent2); }
+.nav-btn svg { width: 22px; height: 22px; }
+
+/* INSTALL BANNER */
+.install-banner {
+  margin: 10px 16px 0;
+  background: linear-gradient(135deg, rgba(124,92,252,0.12), rgba(96,165,250,0.08));
+  border: 0.5px solid rgba(124,92,252,0.25);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--txt2);
+  line-height: 1.4;
+}
+.install-banner strong { color: var(--txt); display: block; margin-bottom: 2px; }
+.install-close {
+  background: none; border: none; color: var(--txt3);
+  font-size: 18px; cursor: pointer; padding: 0; flex-shrink: 0; line-height: 1;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f5ff;
+    --surface: #ffffff;
+    --surface2: #f0eff8;
+    --border: rgba(0,0,0,0.07);
+    --border2: rgba(0,0,0,0.15);
+    --txt: #12111e;
+    --txt2: #4b4870;
+    --txt3: #9896b0;
+    --accent-glow: rgba(124,92,252,0.1);
+    --green-dim: rgba(4,120,87,0.08);
+    --amber-dim: rgba(180,83,9,0.08);
+    --blue-dim: rgba(37,99,235,0.08);
+  }
+  body { background: var(--bg); }
+  .app-header, .tabs-wrap, .bottom-nav { background: rgba(246,245,255,0.95); }
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-title">PMP Tracker</div>
+  <div class="app-subtitle">Certificación Nov 2026 · PMPro → PMI</div>
+</div>
+
+<div id="install-banner" class="install-banner" style="display:none">
+  <div style="flex:1">
+    <strong>Instalar como app</strong>
+    iPhone: Safari → Compartir → "Agregar a inicio" &nbsp;|&nbsp; Android: Chrome → ⋮ → "Instalar app"
+  </div>
+  <button class="install-close" onclick="document.getElementById('install-banner').style.display='none';localStorage.setItem('pmp_banner_closed','1')">×</button>
+</div>
+
+<div class="stats-row" id="stats-row">
+  <div class="stat-pill">
+    <div class="num" id="s-pct" style="color:var(--accent2)">0%</div>
+    <div class="lbl">Avance</div>
+  </div>
+  <div class="stat-pill">
+    <div class="num" id="s-pages" style="color:var(--amber)">0</div>
+    <div class="lbl">Páginas</div>
+  </div>
+  <div class="stat-pill">
+    <div class="num" id="s-streak" style="color:var(--green)">0🔥</div>
+    <div class="lbl">Racha</div>
+  </div>
+</div>
+
+<div class="overall-bar">
+  <div class="ob-top">
+    <span class="ob-label">Progreso total del programa</span>
+    <span class="ob-pct" id="ob-pct">0%</span>
+  </div>
+  <div class="ob-track"><div class="ob-fill" id="ob-fill" style="width:0%"></div></div>
+  <div class="ob-days" id="ob-days">0 de 0 sesiones completadas</div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('checklist',0)">Checklist</button>
+    <button class="tab" onclick="switchTab('budget',1)">Presupuesto</button>
+    <button class="tab" onclick="switchTab('stats',2)">Estadísticas</button>
+  </div>
+</div>
+
+<!-- CHECKLIST PANEL -->
+<div class="panel active" id="panel-checklist">
+  <div id="books-list"></div>
+</div>
+
+<!-- BUDGET PANEL -->
+<div class="panel" id="panel-budget">
+  <div class="budget-hero">
+    <div class="bhero-card">
+      <div class="bhero-num" style="color:var(--txt2)">$544</div>
+      <div class="bhero-lbl">Mínimo con membresía</div>
+    </div>
+    <div class="bhero-card highlight">
+      <div class="bhero-num" style="color:var(--accent2)">$919</div>
+      <div class="bhero-lbl">Recomendado ✓</div>
+    </div>
+    <div class="bhero-card">
+      <div class="bhero-num" style="color:var(--amber)">$1,194</div>
+      <div class="bhero-lbl">Completo + contingencia</div>
+    </div>
+  </div>
+
+  <div class="budget-list">
+
+    <div class="budget-item">
+      <div class="bi-top">
+        <div>
+          <div class="bi-name">Membresía PMI anual</div>
+          <div class="bi-note">+ $10 aplicación única vez. Incluye PMBOK 7 + Agile Guide gratis.</div>
+        </div>
+        <div class="bi-price" style="color:var(--accent2)">$139</div>
+      </div>
+      <span class="bi-badge badge-must">Obligatorio</span>
+    </div>
+
+    <div class="budget-item">
+      <div class="bi-top">
+        <div>
+          <div class="bi-name">Examen PMP (precio miembro)</div>
+          <div class="bi-note">Sin membresía: $655. Incluye 3 intentos en 12 meses.</div>
+        </div>
+        <div class="bi-price" style="color:var(--amber)">$405</div>
+      </div>
+      <span class="bi-badge badge-exam">Examen</span>
+    </div>
+
+    <div class="budget-item">
+      <div class="bi-top">
+        <div>
+          <div class="bi-name">PMBOK 7 + Agile Practice Guide</div>
+          <div class="bi-note">PDF descargable con membresía PMI. Sin costo adicional.</div>
+        </div>
+        <div class="bi-price" style="color:var(--green)">$0</div>
+      </div>
+      <span class="bi-badge badge-free">Gratis con PMI</span>
+    </div>
+
+    <div class="budget-item">
+      <div class="bi-top">
+        <div>
+          <div class="bi-name">Process Groups Practice Guide</div>
+          <div class="bi-note">PMI 2023. Disponible en biblioteca digital PMI con membresía.</div>
+        </div>
+        <div class="bi-price" style="color:var(--green)">$0</div>
+      </div>
+      <span class="bi-badge badge-free">Gratis con PMI</span>
+    </div>
+
+    <div class="budget-item">
+      <div class="bi-top">
+        <div>
+          <div class="bi-name">Rita Mulcahy PMP Exam Prep 11ª ed.</div>
+          <div class="bi-note">RMC Publications. ~540 págs. El más actualizado para examen actual.</div>
+        </div>
+        <div class="bi-price" style="color:var(--accent2)">$97</div>
+      </div>
+      <span class="bi-badge badge-must">Obligatorio</span>
+    </div>
+
+    <div class="budget-item">
+      <div class="bi-top">
+        <div>
+          <div class="bi-name">Head First PMP 4ª ed.</div>
+          <div class="bi-note">O'Reilly. ~700 págs. Uso selectivo como refuerzo visual de Rita.</div>
+        </div>
+        <div class="bi-price" style="color:var(--txt2)">$55</div>
+      </div>
+      <span class="bi-badge badge-rec">Recomendado</span>
+    </div>
+
+    <div class="budget-item">
+      <div class="bi-top">
+        <div>
+          <div class="bi-name">Curso Andrew Ramdayal (Udemy)</div>
+          <div class="bi-note">Esperar oferta. No pagar más de $30. Enseña mindset PMI para situacionales.</div>
+        </div>
+        <div class="bi-price" style="color:var(--txt2)">$25</div>
+      </div>
+      <span class="bi-badge badge-rec">Recomendado</span>
+    </div>
+
+    <div class="budget-item">
+      <div class="bi-top">
+        <div>
+          <div class="bi-name">PM PrepCast Exam Simulator</div>
+          <div class="bi-note">2,000+ preguntas. Acceso 90 días. Mayor fidelidad al examen real.</div>
+        </div>
+        <div class="bi-price" style="color:var(--accent2)">$139</div>
+      </div>
+      <span class="bi-badge badge-must">Obligatorio</span>
+    </div>
+
+    <div class="budget-item">
+      <div class="bi-top">
+        <div>
+          <div class="bi-name">Anki flashcards</div>
+          <div class="bi-note">Desktop gratis / iOS $35. Decks PMP gratis disponibles en AnkiWeb.</div>
+        </div>
+        <div class="bi-price" style="color:var(--green)">$0–35</div>
+      </div>
+      <span class="bi-badge badge-free">Gratis / Opcional</span>
+    </div>
+
+    <div class="budget-item">
+      <div class="bi-top">
+        <div>
+          <div class="bi-name">Renovación PMP (cada 3 años)</div>
+          <div class="bi-note">60 PDUs requeridos. Fee para miembros PMI tras certificarse.</div>
+        </div>
+        <div class="bi-price" style="color:var(--txt3)">$60</div>
+      </div>
+      <span class="bi-badge badge-exam">Post-certificación</span>
+    </div>
+
+    <div class="total-card">
+      <div class="total-row-inner">
+        <div class="total-label">Total recomendado</div>
+        <div class="total-price">$919 USD</div>
+      </div>
+      <div class="total-note">PMI + Examen + Rita + PrepCast + Udemy. Sin contar costo del curso PMPro.</div>
+    </div>
+
+    <div class="roi-box">
+      <strong>ROI del proceso:</strong> PMI reporta que PMP holders ganan en promedio 33% más. En Perú el diferencial mensual de un PM certificado supera los S/. 3,000–5,000. La inversión total se recupera en menos de 1 mes de diferencial salarial.
+    </div>
+
+  </div>
+  <div style="height:10px"></div>
+</div>
+
+<!-- STATS PANEL -->
+<div class="panel" id="panel-stats">
+  <div class="streak-display">
+    <div class="streak-fire">🔥</div>
+    <div class="streak-num" id="big-streak">0</div>
+    <div class="streak-label">días de racha consecutiva</div>
+  </div>
+
+  <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:10px">
+    <div style="font-size:12px;font-weight:500;color:var(--txt2);margin-bottom:10px;letter-spacing:0.3px;text-transform:uppercase">Avance por libro</div>
+    <div id="book-stat-rows"></div>
+  </div>
+
+  <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:10px">
+    <div style="font-size:12px;font-weight:500;color:var(--txt2);margin-bottom:10px;letter-spacing:0.3px;text-transform:uppercase">Resumen general</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="summary-grid"></div>
+  </div>
+
+  <button onclick="if(confirm('¿Reiniciar todo el progreso?')){localStorage.removeItem('pmp_v3');location.reload()}" style="width:100%;background:rgba(248,113,113,0.08);border:0.5px solid rgba(248,113,113,0.2);border-radius:var(--r-sm);padding:10px;color:var(--coral);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;margin-bottom:10px">
+    Reiniciar progreso
+  </button>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="bnav-0" onclick="switchTab('checklist',0)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Checklist
+  </button>
+  <button class="nav-btn" id="bnav-1" onclick="switchTab('budget',1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 100 4h4a2 2 0 110 4H8m4 2V6"/></svg>
+    Presupuesto
+  </button>
+  <button class="nav-btn" id="bnav-2" onclick="switchTab('stats',2)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Estadísticas
+  </button>
+</div>
+
+<script>
+const BOOKS = [
+  {
+    id:'pmbok', emoji:'📘', name:'PMBOK 7 + Agile Guide', period:'Mar–May 2025', color:'#7c5cfc',
+    weeks:[
+      {w:'Sem 1 — Mar 14–21', days:[
+        {d:'Sáb 15 Mar',t:'Introducción + Cap.1: Sistema de entrega de valor',p:25},
+        {d:'Dom 16 Mar',t:'Cap.2: Principios de dirección de proyectos (1–4)',p:22},
+        {d:'Lun 17 Mar',t:'Cap.2: Principios de dirección de proyectos (5–8)',p:22},
+        {d:'Mar 18 Mar',t:'Cap.2: Principios de dirección de proyectos (9–12)',p:20},
+        {d:'Mié 19 Mar',t:'Cap.3: Dominio — Interesados',p:18},
+        {d:'Jue 20 Mar',t:'Cap.3: Dominio — Equipo + Enfoque de desarrollo',p:20},
+        {d:'Vie 21 Mar',t:'Repaso semana 1 + ejercicios reflexión',p:10},
+      ]},
+      {w:'Sem 2 — Mar 22–29', days:[
+        {d:'Sáb 22 Mar',t:'Cap.3: Dominio — Planificación + Trabajo del proyecto',p:20},
+        {d:'Dom 23 Mar',t:'Cap.3: Dominio — Entrega + Medición + Incertidumbre',p:22},
+        {d:'Lun 24 Mar',t:'Cap.4: Modelos, métodos y artefactos (parte 1)',p:20},
+        {d:'Mar 25 Mar',t:'Cap.4: Modelos, métodos y artefactos (parte 2)',p:20},
+        {d:'Mié 26 Mar',t:'Agile Practice Guide: Cap.1–2 Mindset ágil',p:18},
+        {d:'Jue 27 Mar',t:'Agile Guide: Cap.3 Selección del ciclo de vida',p:20},
+        {d:'Vie 28 Mar',t:'Agile Guide: Cap.4–5 Implementación + Organizaciones ágiles',p:22},
+      ]},
+      {w:'Sem 3 — Mar 29–Abr 5', days:[
+        {d:'Sáb 29 Mar',t:'Agile Guide: Apéndices + repaso integrado PMBOK/Agile',p:18},
+        {d:'Dom 30 Mar',t:'Repaso completo PMBOK 7 — resumen personal por principios',p:15},
+        {d:'Lun 31 Mar',t:'Buffer: reforzar capítulos con menor comprensión',p:15},
+        {d:'Mar 1 Abr',t:'Ejercicios integradores: mapear principios a situaciones reales',p:10},
+      ]},
+    ]
+  },
+  {
+    id:'process', emoji:'📗', name:'Process Groups Guide', period:'Jun 2025', color:'#22d3a0',
+    weeks:[
+      {w:'Sem 1 Jun — 2–8', days:[
+        {d:'Lun 2 Jun',t:'Introducción + Cap.1: Grupos de procesos — overview',p:22},
+        {d:'Mar 3 Jun',t:'Cap.2: Grupo Iniciación — procesos y salidas clave',p:20},
+        {d:'Mié 4 Jun',t:'Cap.3: Grupo Planificación (parte 1 — alcance, tiempo)',p:22},
+        {d:'Jue 5 Jun',t:'Cap.3: Grupo Planificación (parte 2 — costo, calidad, RRHH)',p:22},
+        {d:'Vie 6 Jun',t:'Cap.3: Grupo Planificación (parte 3 — riesgos, adquisiciones)',p:20},
+        {d:'Sáb 7 Jun',t:'Cap.4: Grupo Ejecución — procesos completos',p:25},
+        {d:'Dom 8 Jun',t:'Cap.5: Grupo Monitoreo y Control',p:25},
+      ]},
+      {w:'Sem 2 Jun — 9–15', days:[
+        {d:'Lun 9 Jun',t:'Cap.6: Grupo Cierre + integración general',p:20},
+        {d:'Mar 10 Jun',t:'Mapeo Process Groups vs PMBOK 7 — tabla personal',p:10},
+        {d:'Mié 11 Jun',t:'Repaso completo + fichas ITTOs críticos para el examen',p:14},
+      ]},
+    ]
+  },
+  {
+    id:'rita', emoji:'📙', name:'Rita Mulcahy 11ª ed.', period:'Jul–Sep 2025', color:'#f59e0b',
+    weeks:[
+      {w:'Julio — Caps. 1–6', days:[
+        {d:'Sem 1 Jul',t:'Cap.1: Dirección de proyectos + Trucos del oficio',p:35},
+        {d:'Sem 2 Jul',t:'Cap.2: Procesos de dirección de proyectos + ejercicios',p:40},
+        {d:'Sem 3 Jul',t:'Cap.3: Integración (parte 1) + Practice exam',p:38},
+        {d:'Sem 4 Jul',t:'Cap.4: Integración (parte 2) + Cap.5: Alcance (inicio)',p:42},
+      ]},
+      {w:'Agosto — Caps. 7–11', days:[
+        {d:'Sem 1 Ago',t:'Cap.5: Alcance completo + Cap.6: Cronograma',p:45},
+        {d:'Sem 2 Ago',t:'Cap.6: Cronograma + Cap.7: Costos (EVM completo)',p:40},
+        {d:'Sem 3 Ago',t:'Cap.8: Calidad + Cap.9: Recursos humanos',p:38},
+        {d:'Sem 4 Ago',t:'Cap.10: Comunicaciones + Cap.11: Riesgos',p:42},
+      ]},
+      {w:'Septiembre — Caps. 12–13 + Repaso', days:[
+        {d:'Sem 1 Sep',t:'Cap.12: Adquisiciones + Cap.13: Interesados',p:38},
+        {d:'Sem 2 Sep',t:'Repaso integral + análisis de errores frecuentes',p:30},
+        {d:'Sem 3 Sep',t:'Practice Exams finales + revisión respuestas incorrectas',p:32},
+      ]},
+    ]
+  },
+  {
+    id:'headfirst', emoji:'📒', name:'Head First PMP 4ª ed.', period:'Ago–Nov 2025 (selectivo)', color:'#60a5fa',
+    weeks:[
+      {w:'Uso selectivo (no lineal)', days:[
+        {d:'Ago: Sem 1–2',t:'Caps. Integración y Alcance — refuerzo visual de Rita',p:60},
+        {d:'Ago: Sem 3–4',t:'Caps. Tiempo, Costo y Calidad — donde Rita sea abstracta',p:60},
+        {d:'Sep: Sem 1–2',t:'Caps. Riesgos y RRHH — lectura rápida',p:50},
+        {d:'Sep: Sem 3',t:'Caps. Ágil + Cierre — perspectiva diferente',p:50},
+        {d:'Oct: Repaso',t:'Revisión de capítulos marcados con dudas',p:40},
+        {d:'Nov: Pre-examen',t:'Repaso de diagramas y visualizaciones clave',p:40},
+      ]},
+    ]
+  },
+  {
+    id:'simulacros', emoji:'🎯', name:'Simulacros PrepCast + Anki', period:'Oct–Nov 2025', color:'#f87171',
+    weeks:[
+      {w:'Octubre — Simulacros', days:[
+        {d:'Sem 1 Oct',t:'Simulacro 1 completo (180Q) + análisis de errores por dominio',p:50},
+        {d:'Sem 2 Oct',t:'Simulacro 2 completo + Anki: fórmulas EVM (20 min/día)',p:50},
+        {d:'Sem 3 Oct',t:'Simulacro 3 completo + Anki: terminología ágil',p:50},
+        {d:'Sem 4 Oct',t:'Mini-simulacros por dominio débil (50Q×3)',p:50},
+      ]},
+      {w:'Noviembre — Recta final', days:[
+        {d:'Sem 1 Nov',t:'Simulacro 4 completo + solo Anki (30 min/día)',p:50},
+        {d:'Sem 2 Nov',t:'Simulacro 5 completo — meta: ≥75% para agendar',p:50},
+        {d:'D-7',t:'Último simulacro 180Q + flashcards finales',p:50},
+        {d:'D-3 a D-1',t:'Solo flashcards, máx 2h/día. NO material nuevo.',p:20},
+        {d:'🏆 Día del examen',t:'¡EXAMEN PMP! 180Q / 230 min. Usa los 2 breaks opcionales.',p:0},
+      ]},
+    ]
+  }
+];
+
+const S = JSON.parse(localStorage.getItem('pmp_v3') || '{}');
+function save(){ localStorage.setItem('pmp_v3', JSON.stringify(S)); }
+
+function getKey(bid, wi, di){ return `${bid}_${wi}_${di}`; }
+
+function calcStats(){
+  let totalD=0, doneD=0, totalP=0;
+  BOOKS.forEach(b => b.weeks.forEach((w,wi) => w.days.forEach((d,di) => {
+    totalD++;
+    if(S[getKey(b.id,wi,di)]){ doneD++; totalP+=d.p; }
+  })));
+  const pct = totalD ? Math.round(doneD/totalD*100) : 0;
+  return {totalD, doneD, totalP, pct};
+}
+
+function buildChecklist(){
+  const el = document.getElementById('books-list');
+  el.innerHTML = '';
+  BOOKS.forEach(b => {
+    let tot=0, done=0;
+    b.weeks.forEach((w,wi) => w.days.forEach((d,di) => {
+      tot++; if(S[getKey(b.id,wi,di)]) done++;
+    }));
+    const pct = tot ? Math.round(done/tot*100) : 0;
+    const card = document.createElement('div');
+    card.className = 'book-card';
+    card.innerHTML = `
+      <div class="book-head" onclick="toggleBook('${b.id}')">
+        <div class="book-dot" style="background:${b.color}22">${b.emoji}</div>
+        <div class="book-info">
+          <div class="book-name">${b.name}</div>
+          <div class="book-period">${b.period}</div>
+          <div class="book-prog-row">
+            <div class="book-track"><div class="book-fill" style="width:${pct}%;background:${b.color}"></div></div>
+            <div class="book-pct" style="color:${b.color}">${pct}%</div>
+          </div>
+        </div>
+        <span class="chev" id="chev-${b.id}">▶</span>
+      </div>
+      <div class="book-body" id="body-${b.id}">
+        <div class="book-divider"></div>
+        ${b.weeks.map((w,wi) => `
+          <div class="week-head">${w.w}</div>
+          ${w.days.map((d,di) => {
+            const key = getKey(b.id,wi,di);
+            const checked = !!S[key];
+            const isExam = d.p === 0;
+            return `<div class="day-item ${checked?'done':''}" onclick="toggleDay('${key}')">
+              <div class="check-box ${checked?'checked':''}"></div>
+              <div class="day-content">
+                <div class="day-date">${d.d}</div>
+                <div class="day-task">${d.t}</div>
+              </div>
+              ${isExam
+                ? `<span class="pages-badge" style="background:rgba(124,92,252,0.15);color:#a78bfa">🏆 EXAMEN</span>`
+                : `<span class="pages-badge" style="background:${b.color}18;color:${b.color}">${d.p} págs.</span>`
+              }
+            </div>`;
+          }).join('')}
+        `).join('')}
+      </div>`;
+    el.appendChild(card);
+  });
+  updateGlobalStats();
+}
+
+function toggleBook(id){
+  const body = document.getElementById('body-'+id);
+  const chev = document.getElementById('chev-'+id);
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+function toggleDay(key){
+  S[key] = !S[key];
+  save();
+  buildChecklist();
+}
+
+function updateGlobalStats(){
+  const {totalD, doneD, totalP, pct} = calcStats();
+  document.getElementById('s-pct').textContent = pct+'%';
+  document.getElementById('s-pages').textContent = totalP;
+  document.getElementById('ob-pct').textContent = pct+'%';
+  document.getElementById('ob-fill').style.width = pct+'%';
+  document.getElementById('ob-days').textContent = `${doneD} de ${totalD} sesiones completadas`;
+
+  // Streak (simple: count consecutive done from today backwards in order)
+  const streak = doneD > 0 ? Math.min(doneD, 7) : 0; // simplified streak
+  document.getElementById('s-streak').textContent = streak+'🔥';
+  document.getElementById('big-streak').textContent = streak;
+  document.getElementById('streak').textContent = streak;
+
+  // Book stat rows
+  const bsr = document.getElementById('book-stat-rows');
+  if(bsr){
+    bsr.innerHTML = BOOKS.map(b => {
+      let tot=0, done=0;
+      b.weeks.forEach((w,wi) => w.days.forEach((d,di) => {
+        tot++; if(S[getKey(b.id,wi,di)]) done++;
+      }));
+      const p = tot ? Math.round(done/tot*100) : 0;
+      return `<div class="book-stat-row">
+        <span class="bs-name">${b.emoji} ${b.name}</span>
+        <div class="bs-bar"><div class="bs-fill" style="width:${p}%;background:${b.color}"></div></div>
+        <span class="bs-pct" style="color:${b.color}">${p}%</span>
+      </div>`;
+    }).join('');
+  }
+
+  const sg = document.getElementById('summary-grid');
+  if(sg){
+    const items = [
+      {l:'Sesiones completadas', v:`${doneD}/${totalD}`, c:'var(--accent2)'},
+      {l:'Páginas leídas', v:totalP, c:'var(--amber)'},
+      {l:'Libros iniciados', v:BOOKS.filter(b=>b.weeks.some((w,wi)=>w.days.some((_,di)=>S[getKey(b.id,wi,di)]))).length+'/5', c:'var(--green)'},
+      {l:'Avance total', v:pct+'%', c:'var(--coral)'},
+    ];
+    sg.innerHTML = items.map(i=>`
+      <div style="background:var(--surface2);border-radius:var(--r-sm);padding:10px 12px">
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:${i.c}">${i.v}</div>
+        <div style="font-size:11px;color:var(--txt3);margin-top:2px">${i.l}</div>
+      </div>`).join('');
+  }
+}
+
+// Fix streak element
+document.getElementById('s-streak').id = 'streak-pill';
+
+function switchTab(name, idx){
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  document.getElementById('bnav-'+idx).classList.add('active');
+  if(name==='stats') updateGlobalStats();
+}
+
+// Install banner
+if(!localStorage.getItem('pmp_banner_closed')){
+  document.getElementById('install-banner').style.display='flex';
+}
+
+buildChecklist();
+</script>
+</body>
+</html>
